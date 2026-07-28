@@ -39,3 +39,10 @@ Markdown
 - **Mapping Pattern (Data Mapper):** ORM-Modelle (Infrastructure) und Entities (Domain) sind strikt getrennt. Um dies zu gewährleisten, wurden Mapper-Klassen (z.B. `SourceMapper`) implementiert. Sie übersetzen bei Lese-/Schreibvorgängen zwischen reinen Python-Dataclasses und SQLAlchemy-Modellen, wodurch der Domain-Code absolut frei von ORM-Annotationen bleibt.
 - **Repository Implementierung:** Die Repositories im Infrastructure-Layer delegieren persistente Aufrufe über SQLAlchemy-Sessions an die Datenbank. Jede Interaktion (`create`, `getById`, `delete`) ist in einem eigenen Session-Kontext transaktionssicher gekapselt. Für relationale Abfragen wie `findByArticle` für Claims (die als unabhängige Entity existieren können) wurde eine ORM-Assoziationstabelle implementiert, ohne das fachliche Domain-Modell anzutasten.
 - **Dependency Injection (Composition Root):** Der Infrastructure-Layer verfügt über einen `InfrastructureContainer`. Die Einstiegsebene (z.B. das Presentation-Layer in `main.py`) nutzt diesen, um alle Abhängigkeiten aufzulösen, ohne dass die `Application`-Schicht Kenntnis über `SQLite` erlangt.
+
+Markdown
+- **Ingestion Pipeline:** Externe Informationsquellen werden über das Modul `/infrastructure/ingestion` importiert. 
+  - **Strikter Datenfluss:** Source Reading -> Parsing -> Normalization -> Application Use Case. 
+  - Keine direkte Kopplung an die Datenbank. Die Ingestion-Logik erzeugt lediglich `ArticleDTO`s und delegiert die Speicherung vollständig an den Application Layer (z.B. `CreateArticleUseCase`).
+  - **Sicherheit:** Alle Reader (RSS, Web) sind mit Timeouts und maximalen Dateigrößen-Limits abgesichert, um Speicherüberläufe und Blockaden zu verhindern.
+  - **Abstraktion:** Die Kommunikation mit externen Quellen erfolgt über die Interfaces `ArticleSourceReader` und `ArticleParser`.

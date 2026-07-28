@@ -35,6 +35,13 @@ Markdown:
   - Vollständige Implementierung der Repository-Interfaces (z.B. `SqliteSourceRepository`)
   - Composition Root / Dependency Container (`InfrastructureContainer`)
 - [x] **Dokumentation:** `ARCHITECTURE.md` und `PROJECT_MANIFEST.md` aktualisiert.
+- [x] **Ingestion Layer:**
+  - RSS-Unterstützung (`RssFeedReader`, `RssArticleParser`)
+  - Basis Web-Import (`WebArticleFetcher`)
+  - Daten-Bereinigung (`ArticleNormalizer`)
+  - Strikte Trennung durch `IngestionPipeline` (Aufruf der Application Use Cases, kein direkter DB-Zugriff)
+  - Custom Error Handling (`IngestionException`) und Security Constraints (Timeouts, Downloadgrößen).
+  - [x] **Dokumentation:** `ARCHITECTURE.md` und `PROJECT_MANIFEST.md` aktualisiert.
 
 ## Offene Aufgaben
 - [ ] **Presentation Layer:** Aufbau eines lokalen Interfaces (CLI oder Web-UI).
