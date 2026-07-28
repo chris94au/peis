@@ -36,3 +36,8 @@ class Evidence:
     type: str
     reference: str
     strength: str
+
+@dataclass
+class Topic:
+    id: UUID
+    name: str
