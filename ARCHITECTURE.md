@@ -32,3 +32,10 @@ Das Projekt verfolgt strikt die Prinzipien der Clean Architecture. Die Abhängig
 - **Dependency Inversion:** Um die Domain von der Persistenz zu entkoppeln, werden Repository-Interfaces im Application Layer definiert. Die Infrastructure implementiert diese.
 - **Trennung von Domain und Persistenz:** Entities sind reine Datenstrukturen (z.B. Python Dataclasses).
 - **Fokus auf Systemzweck:** Das System entscheidet nicht, was wahr ist, sondern strukturiert `Claims` und `Evidence`, um rationale Informationsverarbeitung zu ermöglichen.
+
+Markdown
+## Infrastructure Layer Entscheidungen
+- **Datenbank & ORM:** Als persistenter Datenspeicher wurde **SQLite** gewählt. Es erfordert keine Serverinfrastruktur und erfüllt das Ziel einer rein lokalen, persönlichen Anwendung. Zur Abstraktion wird das ORM **SQLAlchemy** eingesetzt.
+- **Mapping Pattern (Data Mapper):** ORM-Modelle (Infrastructure) und Entities (Domain) sind strikt getrennt. Um dies zu gewährleisten, wurden Mapper-Klassen (z.B. `SourceMapper`) implementiert. Sie übersetzen bei Lese-/Schreibvorgängen zwischen reinen Python-Dataclasses und SQLAlchemy-Modellen, wodurch der Domain-Code absolut frei von ORM-Annotationen bleibt.
+- **Repository Implementierung:** Die Repositories im Infrastructure-Layer delegieren persistente Aufrufe über SQLAlchemy-Sessions an die Datenbank. Jede Interaktion (`create`, `getById`, `delete`) ist in einem eigenen Session-Kontext transaktionssicher gekapselt. Für relationale Abfragen wie `findByArticle` für Claims (die als unabhängige Entity existieren können) wurde eine ORM-Assoziationstabelle implementiert, ohne das fachliche Domain-Modell anzutasten.
+- **Dependency Injection (Composition Root):** Der Infrastructure-Layer verfügt über einen `InfrastructureContainer`. Die Einstiegsebene (z.B. das Presentation-Layer in `main.py`) nutzt diesen, um alle Abhängigkeiten aufzulösen, ohne dass die `Application`-Schicht Kenntnis über `SQLite` erlangt.
